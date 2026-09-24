@@ -252,6 +252,53 @@ void ini_direction2lamdaq( ptcl *this, double pr, double ptheta, double pphi )
                    ( one - this->lambda * somiga ) ), 2) * bigA / Delta;
 }
 
+void ini_direction2lamdaq_new( ptcl *this, double pr, double ptheta, double pphi )
+{
+	double Vr, Vt, Vp;
+	double gama, gama2, Delta, Sigma, bigA, somiga, A1;
+ 
+	Vr = this->velocity_ini[1];
+	Vt = this->velocity_ini[2];
+	Vp = this->velocity_ini[3];
+
+	/* equation (92) in Yang & Wang (2012). */
+	gama = one / sqrt( one - ( Vr*Vr + Vt*Vt + Vp*Vp ) );
+	gama2 = gama * gama;
+	/* equation (106)-(109) in Yang & Wang (2012). */
+	this->f1234[1] = gama * Vr - pr * ( one + gama2 * Vr * Vr / 
+			( one + gama ) ) - ptheta * gama2 * Vr * Vt / 
+			( one + gama ) - pphi * gama2 * Vr * Vp / 
+			( one + gama );
+	this->f1234[2] = gama * Vt - pr * gama2 * Vt * Vr / ( one + gama) - 
+			ptheta * ( one + gama2 * Vt * Vt / ( one + gama ) ) - 
+			pphi * gama2 * Vt * Vp / ( one + gama );
+	this->f1234[3] = gama * Vp - pr * gama2 * Vp * Vr / (one+gama) - 
+			ptheta * gama2 * Vp * Vt / ( one + gama ) - 
+			pphi * ( one + gama2 * Vp * Vp / ( one + gama ) );
+	this->f1234[4] = gama * ( one - pr * Vr - ptheta * Vt - pphi * Vp );
+
+	for (int i = 1; i < 5; i++)
+		if ( fabs( this->f1234[i] ) < 1.e-7)
+			this->f1234[i] = zero;
+
+	/* equations (1), (2) in Yang & Wang (2012). */
+        Delta = this->r2 - two * this->robs + this->a2;
+        Sigma = this->r2 + this->a2 * this->mu2;
+        bigA = pow( ( this->r2 + this->a2 ), 2) - this->a2 * this->sin2 *Delta;
+        somiga = two * this->a_spin * this->robs / bigA;
+        //eppsi2 = this->sin2 * bigA / Sigma;
+        //epmu12 = Sigma / Delta;
+        //epmu22 = Sigma;
+	/* equations (86) and (87) in Yang & Wang (2012). */
+	//printf("he1 = %f  he1 = %f  he1 = %f  he1 = %f  \n", Delta, this->r2, this->robs, this->a2);
+        A1 = this->f1234[3] / ( sqrt(Delta) * Sigma / bigA * this->f1234[4] + 
+			this->f1234[3] * somiga * this->sinobs );
+        this->lambda = A1 * this->sinobs;
+        this->lam2 = sq(this->lambda);
+        this->q = ( A1 * A1 - this->a2 ) * this->mu2 + 
+		pow( ( this->f1234[2] / this->f1234[4] * 
+                   ( one - this->lambda * somiga ) ), 2) * bigA / Delta;
+}
 
 
 /*

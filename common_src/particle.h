@@ -234,6 +234,7 @@ void lambdaq( ptcl *th );
 void show_lambdaq( ptcl *th );
 
 void ini_direction2lamdaq( ptcl *th, double pr, double ptheta, double pphi );
+void ini_direction2lamdaq_new( ptcl *th, double pr, double ptheta, double pphi );
 void metricg( ptcl *th );
 int metricgij( double robs, double muobs, double sinobs, double a_spin, 
 	double *somiga, double *expnu, double *exppsi, double *expmu1, double *expmu2 );
